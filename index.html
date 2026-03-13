@@ -1,190 +1,253 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="icon" type="image/png" href="Chrono CO.png">
-<link rel="shortcut icon" type="image/png" href="Chrono CO.png">
-<link rel="apple-touch-icon" href="Chrono CO.png">
-<meta name="theme-color" content="#ff8800">
-
-
+    <link rel="icon" type="image/png" href="Chrono CO.png">
+    <link rel="shortcut icon" type="image/png" href="Chrono CO.png">
+    <link rel="apple-touch-icon" href="Chrono CO.png">
+    <meta name="theme-color" content="#ff8800">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Chronométreur de Parcours (Programmable)</title>
     <style>
-        /* --- Styles CSS --- */
+        /* --- Styles CSS : Dynamique, High Contrast & Ajustements --- */
         body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f4f7f6;
-            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #e2e8f0; 
+            color: #1a202c;
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
         }
 
         h1 {
             text-align: center;
-            color: #6c3ef5;
-            border-bottom: 2px solid #6c3ef5;
+            color: #4f46e5;
+            font-size: 2.8em;
+            text-transform: uppercase;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+            border-bottom: 5px solid #4f46e5;
             padding-bottom: 10px;
-            margin-bottom: 20px;
         }
 
-        /* --- Section Saisie Élèves --- */
-        #student-management {
-            margin-bottom: 20px;
-            padding: 15px;
-            border: 1px dashed #ccc;
-            border-radius: 6px;
-            background-color: #f9f9f9;
+        /* --- Section Saisie Élèves & Parcours --- */
+        #student-management, #parcours-management, #config-global {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background-color: #f8fafc;
         }
-        #student-management h2 { margin-top:0; }
+        #student-management h2, #parcours-management h2, #config-global h2 { 
+            margin-top:0; 
+            color: #1e293b;
+            font-size: 1.5em;
+            text-transform: uppercase;
+        }
 
         #add-student-form, #add-parcours-form {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             align-items: center;
             flex-wrap: wrap;
         }
 
         #add-student-form input[type="text"],
         #add-student-form select,
-        #add-parcours-form input[type="text"] {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            min-width: 180px;
+        #add-parcours-form input[type="text"],
+        #nbGroupsSelect {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            min-width: 200px;
+            font-size: 1em;
+            font-weight: 600;
         }
 
         #add-student-form button, #add-parcours-form button {
-            padding: 8px 12px;
-            background-color: #6c3ef5;
+            padding: 10px 20px;
+            background-color: #4f46e5;
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             cursor: pointer;
-            height: 38px;
+            height: 46px;
+            font-weight: 800;
+            text-transform: uppercase;
+            transition: all 0.2s;
         }
 
-        #add-student-form button:hover, #add-parcours-form button:hover { background-color:#582fd1 }
+        #add-student-form button:hover, #add-parcours-form button:hover { 
+            background-color:#3730a3;
+            transform: translateY(-2px);
+        }
 
-        #clearStudentsButton { background-color: #6c757d !important; }
+        #clearStudentsButton { background-color: #ef4444 !important; }
 
         /* --- Gestion des parcours --- */
-        #parcours-management {
-            margin-bottom: 20px;
-            padding: 15px;
-            border: 1px dashed #ccc;
-            border-radius: 6px;
-            background-color: #f9f9f9;
+        #parcours-list { margin-top:15px; display:flex; gap:12px; flex-wrap:wrap }
+        .parcours-item { 
+            padding:12px; 
+            background:#fff; 
+            border:2px solid #4f46e5; 
+            border-radius:15px; 
+            display:flex; 
+            gap:10px; 
+            align-items:center; 
+            min-width:240px; 
+            box-sizing:border-box;
+            box-shadow: 4px 4px 0px #4f46e5;
         }
-        #parcours-list { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap }
-        .parcours-item { padding:10px; background:#fff; border:1px solid #bfb6ff; border-radius:12px; display:flex; gap:10px; align-items:center; min-width:220px; box-sizing:border-box }
-        .parcours-delete-btn { background:none; border:none; color:#d00; cursor:pointer; opacity:0.6; }
-        .parcours-delete-btn:hover { opacity:1 }
-        .parcours-name { font-weight:600; }
+        .parcours-delete-btn { background:none; border:none; color:#ef4444; cursor:pointer; font-size: 1.2em; font-weight: 900; }
+        .parcours-name { font-weight:800; color: #1e293b; }
 
         .zone-preview { display:flex; gap:6px; align-items:center; margin-left:auto }
-        .zone-badge { padding:4px 6px; border-radius:8px; font-size:0.8em; color:#000; border:1px solid rgba(0,0,0,0.05) }
+        .zone-badge { padding:5px 8px; border-radius:6px; font-size:0.85em; font-weight: 800; color:#000; border:1px solid rgba(0,0,0,0.1) }
 
-        .zone-vert-badge { background:#c8f7c5; border-color:#aaf0a0 }
-        .zone-jaune-badge { background:#fff6b3; border-color:#ffe88a }
-        .zone-orange-badge { background:#ffd3a1; border-color:#ffc08a }
-        .zone-rouge-badge { background:#ffb3b3; border-color:#ff8d8d }
+        .zone-vert-badge { background:#22c55e; color: white; }
+        .zone-jaune-badge { background:#eab308; }
+        .zone-orange-badge { background:#f97316; color: white; }
+        .zone-rouge-badge { background:#ef4444; color: white; }
 
         /* --- Section Chrono --- */
         .student-sections {
             display: flex;
-            gap: 20px;
-            margin-bottom: 20px;
+            gap: 25px;
+            margin-bottom: 30px;
         }
 
         .section {
             flex: 1;
-            padding: 15px;
-            border-radius: 6px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #1e293b;
         }
 
-        .section.vert {
-            background-color: #e6f5e9;
-            border: 1px solid #9ed2a0;
-        }
+        .section h2 { margin-top:0; text-align:center; font-size:1.5em; font-weight: 900; text-transform: uppercase; }
 
-        .section.violet {
-            background-color: #f0e6ff;
-            border: 1px solid #c5a6ff;
-        }
-
-        .section h2 { margin-top:0; text-align:center; font-size:1.2em }
-
-        .student-list { display:flex; flex-wrap:wrap; gap:10px; min-height:50px }
+        .student-list { display:flex; flex-wrap:wrap; gap:12px; min-height:50px }
 
         .student-item {
-            padding: 10px 15px;
-            border-radius: 20px;
+            padding: 12px 18px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: background-color 0.2s, box-shadow 0.2s;
-            font-weight: bold;
+            transition: all 0.2s;
+            font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            min-width: 150px;
+            min-width: 160px;
             box-sizing: border-box;
-            border: 1px solid transparent;
-            position: relative;
+            border: 2px solid #cbd5e1;
             background:#fff;
         }
 
-        .delete-btn { background:none; border:none; color:#dc3545; font-weight:bold; cursor:pointer; padding:0 5px; margin-left:10px; font-size:1.2em; line-height:1; opacity:0.5; transition:opacity 0.2s }
-        .student-item:hover .delete-btn { opacity:1 }
+        .student-item:hover { transform: scale(1.02); border-color: #4f46e5; }
 
-        .student-item.selected { border-color:#28a745; background-color:#d4edda; color:#155724; box-shadow:0 0 5px rgba(40,167,69,0.4) }
-        .student-item.running { background-color:#fff3cd; border-color:#ffc107; color:#856404; animation:pulse 1s infinite alternate }
-        @keyframes pulse { from{box-shadow:0 0 0 rgba(255,193,7,0.4)} to{box-shadow:0 0 8px rgba(255,193,7,0.8)} }
+        .delete-btn { 
+            background: none;
+            border: none;
+            color: #ef4444; 
+            font-size: 1.5em; 
+            font-weight: 900; 
+            cursor: pointer;
+            padding: 0 5px;
+            line-height: 1;
+        }
 
-        .chrono-display { font-size:0.9em; margin-left:10px; font-weight:normal; min-width:70px; text-align:right }
+        .student-item.selected { 
+            border-color:#22c55e; 
+            background-color:#dcfce7; 
+            color:#166534; 
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        
+        .student-item.running { 
+            background-color:#000; 
+            border-color:#f97316; 
+            color:#fff; 
+            animation:pulse 0.8s infinite alternate 
+        }
+        
+        @keyframes pulse { 
+            from{box-shadow:0 0 5px #f97316} 
+            to{box-shadow:0 0 20px #f97316} 
+        }
 
-        .controls { display:flex; justify-content:center; margin-top:20px; gap:20px }
+        .chrono-display { 
+            font-family: monospace; 
+            font-size:1.1em; 
+            font-weight: normal; 
+            color: inherit; 
+        }
 
-        #startButton { padding:15px 30px; font-size:1.1em; font-weight:bold; cursor:pointer; background-color:#28a745; color:white; border:none; border-radius:5px }
-        #startButton:disabled { background-color:#95d495; cursor:not-allowed }
+        .controls { display:flex; justify-content:center; margin-top:30px; gap:20px }
 
-        /* zone styles applied to student-item while running */
-        .zone-vert { background:#dff2d8 !important; border-color:#7ec36a !important; color:#1b5e20 !important; }
-        .zone-jaune { background:#fff7d6 !important; border-color:#f1c40f !important; color:#7a5a00 !important; }
-        .zone-orange { background:#ffe7d0 !important; border-color:#e67e22 !important; color:#7a3a00 !important; }
-        .zone-rouge { background:#ffd6d6 !important; border-color:#e74c3c !important; color:#6b0b0b !important; }
+        #startButton { 
+            padding:20px 50px; 
+            font-size:1.5em; 
+            font-weight:900; 
+            text-transform: uppercase;
+            background-color:#22c55e; 
+            box-shadow: 0 6px 0 #166534;
+            border-radius: 12px;
+            color: white;
+            border: none;
+        }
+        #startButton:hover { transform: translateY(-2px); background-color: #16a34a; }
+        #startButton:active { transform: translateY(4px); box-shadow: 0 0 0 #166534; }
+        #startButton:disabled { background-color:#94a3b8; box-shadow: none; opacity: 0.6; }
+
+        .zone-vert { background:#22c55e !important; border-color:#166534 !important; color:#fff !important; }
+        .zone-jaune { background:#eab308 !important; border-color:#854d0e !important; color:#000 !important; }
+        .zone-orange { background:#f97316 !important; border-color:#9a3412 !important; color:#fff !important; }
+        .zone-rouge { background:#ef4444 !important; border-color:#991b1b !important; color:#fff !important; }
 
         /* --- Résultats --- */
-        #results-section { margin-top:30px; border-top:2px solid #ccc; padding-top:20px }
-        #results-table { width:100%; border-collapse:collapse; margin-top:15px }
-        #results-table th, #results-table td { border:1px solid #ddd; padding:10px; text-align:left }
-        #results-table th { background-color:#6c3ef5; color:white; cursor:pointer }
-        .no-results { text-align:center; color:#6c757d; padding:20px; border:1px dashed #ccc; margin-top:10px }
+        #results-section { margin-top:40px; border-top:4px solid #1e293b; padding-top:20px }
+        #results-table { width:100%; border-collapse:separate; border-spacing: 0 8px; margin-top:15px }
+        #results-table th, #results-table td { padding:15px; text-align:left; border: none; }
+        #results-table th { background-color:#1e293b; color:white; font-weight: 900; text-transform: uppercase; }
+        
+        #results-table tr td:first-child { border-radius: 10px 0 0 10px; }
+        #results-table tr td:last-child { border-radius: 0 10px 10px 0; }
 
-        .results-actions { display:flex; justify-content:flex-end; gap:10px; margin-bottom:10px }
-        .results-actions button { padding:8px 12px; border:none; border-radius:5px; cursor:pointer; color:white }
-        #exportResultsButton { background-color:#17a2b8 }
-        #clearResultsButton { background-color:#dc3545 }
+        tbody tr { cursor: pointer; }
+        tbody tr:hover { filter: brightness(0.95); }
 
-        /* color rows in results table */
-        .result-zone-vert td { background:#eafbea !important; }
-        .result-zone-jaune td { background:#fffbed !important; }
-        .result-zone-orange td { background:#fff3ea !important; }
-        .result-zone-rouge td { background:#ffecec !important; }
+        .result-zone-vert td { background:#dcfce7 !important; border-left: 10px solid #22c55e !important; }
+        .result-zone-jaune td { background:#fef9c3 !important; border-left: 10px solid #eab308 !important; }
+        .result-zone-orange td { background:#ffedd5 !important; border-left: 10px solid #f97316 !important; }
+        .result-zone-rouge td { background:#fee2e2 !important; border-left: 10px solid #ef4444 !important; }
 
-        @media (max-width:900px) { .student-sections{flex-direction:column} .parcours-item{min-width:100%} }
+        @media (max-width:900px) { .student-sections{flex-direction:column} }
     </style>
 </head>
 <body>
 <div class="container">
     <h1>⏱️ Chronométreur de Parcours (Programmable)</h1>
+
+    <section id="config-global">
+        <h2>⚙️ Configuration des Groupes</h2>
+        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+            <label style="font-weight: 800;">Nombre de groupes à afficher :</label>
+            <select id="nbGroupsSelect" onchange="updateNbGroups()">
+                <option value="1">1 Groupe</option>
+                <option value="2" selected>2 Groupes</option>
+                <option value="3">3 Groupes</option>
+                <option value="4">4 Groupes</option>
+            </select>
+        </div>
+    </section>
 
     <div id="parcours-management">
         <h2>🛠️ Parcours programmés (avant la séance)</h2>
@@ -207,6 +270,8 @@
                 <select id="studentGender">
                     <option value="G1">Groupe 1</option>
                     <option value="G2">Groupe 2</option>
+                    <option value="G3">Groupe 3</option>
+                    <option value="G4">Groupe 4</option>
                 </select>
             </div>
             <button type="submit">Ajouter l'élève</button>
@@ -214,24 +279,15 @@
         </form>
     </div>
 
-    <div class="student-sections">
-        <div class="section vert">
-            <h2>Groupe 1 (<span id="count-filles">0</span>)</h2>
-            <div id="filles-list" class="student-list"></div>
+    <div id="groups-container" class="student-sections">
         </div>
-
-        <div class="section violet">
-            <h2>Groupe 2 (<span id="count-garcons">0</span>)</h2>
-            <div id="garcons-list" class="student-list"></div>
-        </div>
-    </div>
 
     <div class="controls">
         <button id="startButton" disabled>Démarrer la Course</button>
     </div>
 
     <div id="results-section">
-        <h2>🏆 Résultats Enregistrés</h2>
+        <h2>🏆 Résultats Enregistrés (Cliquer pour annuler une arrivée)</h2>
         <div class="results-actions">
             <button id="exportResultsButton">Exporter en CSV (Excel)</button>
             <button id="clearResultsButton">Effacer TOUS les résultats</button>
@@ -255,13 +311,14 @@
 
 <script>
     /* --- Configuration initiale --- */
-    let PARCOURS = []; // objets { name, zones } ou (compatibilité) chaîne
+    let PARCOURS = []; 
     let STUDENTS = [];
     let nextStudentId = 1;
     let results = [];
+    let nbGroups = 2;
 
     let selectedStudents = new Set();
-    let runningTimers = new Map(); // id -> {intervalId, startTime, parcoursName}
+    let runningTimers = new Map(); 
     let sortColumn = 'nom';
     let sortDirection = 'asc';
 
@@ -283,13 +340,19 @@
         return (h*3600 + m*60 + s) * 1000;
     }
 
-    /* -------------------- PARCOURS (localStorage) -------------------- */
+    /* -------------------- CONFIGURATION GROUPES -------------------- */
+    function updateNbGroups() {
+        nbGroups = parseInt(document.getElementById('nbGroupsSelect').value);
+        localStorage.setItem('nbGroups', nbGroups);
+        renderStudents();
+    }
+
+    /* -------------------- PARCOURS -------------------- */
     function loadParcours() {
         const stored = localStorage.getItem('parcoursList');
         if (stored) {
             try {
                 const parsed = JSON.parse(stored);
-                // keep both object and string forms but ensure older strings remain readable
                 PARCOURS = parsed.map(p => {
                     if (typeof p === 'string') return p;
                     if (p && typeof p === 'object' && p.name) return p;
@@ -308,7 +371,6 @@
     }
 
     function zoneLabelFromMS(ms) {
-        // helper to format ms into hh:mm:ss for preview badges
         return formatTime(ms);
     }
 
@@ -318,7 +380,6 @@
         PARCOURS.forEach((p, i) => {
             const div = document.createElement('div');
             div.className = 'parcours-item';
-
             const nameSpan = document.createElement('div');
             nameSpan.className = 'parcours-name';
             nameSpan.textContent = typeof p === 'string' ? p : p.name;
@@ -326,41 +387,26 @@
 
             const preview = document.createElement('div');
             preview.className = 'zone-preview';
-
-            // If object with zones, render badges
             if (typeof p === 'object' && p.zones) {
                 const z = p.zones;
                 if (z.vert && typeof z.vert.max === 'number') {
-                    const b = document.createElement('div'); b.className='zone-badge zone-vert-badge'; b.title = 'Zone verte'; b.textContent = `< ${zoneLabelFromMS(z.vert.max)}`; preview.appendChild(b);
-                } else {
-                    const b = document.createElement('div'); b.className='zone-badge zone-vert-badge'; b.textContent = 'Vert'; preview.appendChild(b);
+                    const b = document.createElement('div'); b.className='zone-badge zone-vert-badge'; b.textContent = `< ${zoneLabelFromMS(z.vert.max)}`; preview.appendChild(b);
                 }
                 if (z.jaune && typeof z.jaune.min === 'number' && typeof z.jaune.max === 'number') {
                     const b = document.createElement('div'); b.className='zone-badge zone-jaune-badge'; b.textContent = `${zoneLabelFromMS(z.jaune.min)} - ${zoneLabelFromMS(z.jaune.max)}`; preview.appendChild(b);
-                } else {
-                    const b = document.createElement('div'); b.className='zone-badge zone-jaune-badge'; b.textContent = 'Jaune'; preview.appendChild(b);
                 }
                 if (z.orange && typeof z.orange.min === 'number' && typeof z.orange.max === 'number') {
-                    const b = document.createElement('div'); b.className='zone-badge zone-orange-badge'; b.textContent = `${zoneLabelFromMS(z.orange.min)} - ${zoneLabelFromMS(z.orange.max)}`; preview.appendChild(b);
-                } else {
-                    const b = document.createElement('div'); b.className='zone-badge zone-orange-badge'; b.textContent = 'Orange'; preview.appendChild(b);
+                    const b = document.createElement('div'); b.className='zone-badge zone-orange-badge'; b.textContent = `${zoneLabelFromMS(z.jaune.min)} - ${zoneLabelFromMS(z.orange.max)}`; preview.appendChild(b);
                 }
                 if (z.rouge && typeof z.rouge.min === 'number') {
-                    const b = document.createElement('div'); b.className='zone-badge zone-rouge-badge'; b.textContent = `> ${zoneLabelFromMS(z.rouge.min)}`; preview.appendChild(b);
-                } else {
-                    const b = document.createElement('div'); b.className='zone-badge zone-rouge-badge'; b.textContent = 'Rouge'; preview.appendChild(b);
+                    const b = document.createElement('div'); b.className='zone-badge zone-rouge-badge'; b.textContent = `> ${zoneLabelFromMS(z.orange.max)}`; preview.appendChild(b);
                 }
-            } else {
-                // fallback: unknown zones
-                const b = document.createElement('div'); b.className='zone-badge zone-vert-badge'; b.textContent = 'Zones non définies'; preview.appendChild(b);
             }
-
             div.appendChild(preview);
 
             const del = document.createElement('button');
             del.className = 'parcours-delete-btn';
             del.textContent = '×';
-            del.title = `Supprimer ${typeof p === 'string' ? p : p.name}`;
             del.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (confirm(`Supprimer le parcours « ${typeof p === 'string' ? p : p.name} » ?`)) {
@@ -368,7 +414,6 @@
                     saveParcours();
                 }
             });
-
             div.appendChild(del);
             container.appendChild(div);
         });
@@ -379,32 +424,21 @@
         const input = document.getElementById('parcoursName');
         const name = input.value.trim();
         if (!name) return;
-        // prompt for zones
         const zones = askZonesForParcours(name);
-        if (zones === null) {
-            // user canceled during zone input
-            return;
-        }
+        if (zones === null) return;
         PARCOURS.push({ name: name, zones: zones });
         input.value = '';
         saveParcours();
     });
 
     function askZonesForParcours(parcoursName) {
-        // guide l'utilisateur pour entrer les zones en hh:mm:ss
-        // returns object {vert:{max}, jaune:{min,max}, orange:{min,max}, rouge:{min}} or null if cancelled
-        alert(`Configurez les zones pour le parcours « ${parcoursName} »\nVous devrez entrer 3 temps limites (format hh:mm:ss). Annuler à tout moment pour annuler l'ajout.`);
-
-        const vertMax = promptForTime(`Temps maximum de la zone VERT (format hh:mm:ss). Exemple : 00:10:00 pour 10 minutes.`, "00:10:00");
+        alert(`Configurez les zones pour le parcours « ${parcoursName} » (hh:mm:ss)`);
+        const vertMax = promptForTime(`Zone VERT maximum (ex : 00:10:00)`, "00:10:00");
         if (vertMax === null) return null;
-
-        const jauneMax = promptForTime(`Temps maximum de la zone JAUNE (fin de la zone jaune). Devra être > ${formatTime(vertMax)}. Exemple : 00:15:00`, "00:15:00");
-        if (jauneMax === null) return null;
-        if (jauneMax <= vertMax) { alert('La fin de la zone JAUNE doit être strictement supérieure à la fin de la zone VERTE.'); return null; }
-
-        const orangeMax = promptForTime(`Temps maximum de la zone ORANGE (fin de la zone orange). Devra être > ${formatTime(jauneMax)}. Exemple : 00:20:00`, "00:20:00");
-        if (orangeMax === null) return null;
-        if (orangeMax <= jauneMax) { alert('La fin de la zone ORANGE doit être strictement supérieure à la fin de la zone JAUNE.'); return null; }
+        const jauneMax = promptForTime(`Zone JAUNE maximum (doit être > ${formatTime(vertMax)})`, "00:15:00");
+        if (jauneMax === null || jauneMax <= vertMax) return null;
+        const orangeMax = promptForTime(`Zone ORANGE maximum (doit être > ${formatTime(jauneMax)})`, "00:20:00");
+        if (orangeMax === null || orangeMax <= jauneMax) return null;
 
         return {
             vert: { max: vertMax },
@@ -421,43 +455,32 @@
             if (input === null) return null;
             const ms = parseHHMMSS(input);
             if (!isNaN(ms)) return ms;
-            alert('Format invalide. Utilisez hh:mm:ss (ex : 00:10:00).');
+            alert('Format hh:mm:ss requis.');
             attempts++;
         }
-        alert('Trop d\'erreurs de saisie, annulation.');
         return null;
     }
 
-    /* -------------------- LOCALSTORAGE LOAD/SAVE -------------------- */
+    /* -------------------- DATA LOAD/SAVE -------------------- */
     function loadData() {
-        // élèves
         const storedStudents = localStorage.getItem('eleves');
         if (storedStudents) {
             try {
                 STUDENTS = JSON.parse(storedStudents).filter(s => s && typeof s.id === 'number');
                 if (STUDENTS.length > 0) nextStudentId = Math.max(...STUDENTS.map(s=>s.id)) + 1;
-            } catch (e) { console.error(e); STUDENTS = []; nextStudentId = 1; }
-        } else { STUDENTS = []; nextStudentId = 1; }
-
-        // results
+            } catch (e) { STUDENTS = []; }
+        }
         const storedResults = localStorage.getItem('courseResults');
         results = storedResults ? JSON.parse(storedResults) : [];
 
-        // running timers (persist only startTime & parcoursName; intervals will be re-created)
         const storedRunning = localStorage.getItem('runningTimers');
         if (storedRunning) {
             try {
                 const parsed = JSON.parse(storedRunning);
-                // reconstruct map
                 for (const item of parsed) {
-                    const id = item.id;
-                    runningTimers.set(id, {
-                        intervalId: null,
-                        startTime: item.startTime,
-                        parcours: item.parcours
-                    });
+                    runningTimers.set(item.id, { intervalId: null, startTime: item.startTime, parcours: item.parcours });
                 }
-            } catch (e) { console.error('Erreur runningTimers', e); }
+            } catch (e) {}
         }
     }
 
@@ -485,16 +508,15 @@
         const nameInput = document.getElementById('studentName');
         const genderSelect = document.getElementById('studentGender');
         const studentName = nameInput.value.trim();
-        if (studentName === '') { alert('Veuillez entrer un prénom.'); return; }
-        const newStudent = { id: nextStudentId++, nom: studentName, sexe: genderSelect.value };
-        STUDENTS.push(newStudent);
+        if (studentName === '') return;
+        STUDENTS.push({ id: nextStudentId++, nom: studentName, sexe: genderSelect.value });
         saveStudents();
         nameInput.value = '';
         nameInput.focus();
     });
 
     function deleteStudent(studentId) {
-        if (!confirm('Voulez-vous vraiment supprimer cet élève ? Les résultats existants de cet élève ne seront PAS supprimés.')) return;
+        if (!confirm('Supprimer cet élève ?')) return;
         STUDENTS = STUDENTS.filter(s => s.id !== studentId);
         selectedStudents.delete(studentId);
         if (runningTimers.has(studentId)) {
@@ -504,24 +526,20 @@
             persistRunningTimers();
         }
         saveStudents();
-        updateStartButtonState();
     }
 
     function createStudentElement(student) {
         const item = document.createElement('div');
         item.className = 'student-item';
-        const studentId = parseInt(student.id);
-        item.id = `student-${studentId}`;
-        item.dataset.id = studentId;
-
+        item.id = `student-${student.id}`;
+        
         const nameSpan = document.createElement('span');
         nameSpan.textContent = student.nom;
 
         const deleteButton = document.createElement('button');
         deleteButton.className = 'delete-btn';
         deleteButton.textContent = '×';
-        deleteButton.title = `Supprimer ${student.nom}`;
-        deleteButton.addEventListener('click', (e)=>{ e.stopPropagation(); deleteStudent(studentId); });
+        deleteButton.addEventListener('click', (e)=>{ e.stopPropagation(); deleteStudent(student.id); });
 
         const chronoSpan = document.createElement('span');
         chronoSpan.className = 'chrono-display';
@@ -531,38 +549,59 @@
         item.appendChild(nameSpan);
         item.appendChild(deleteButton);
         item.appendChild(chronoSpan);
-
-        item.addEventListener('click', () => handleStudentClick(studentId));
+        item.addEventListener('click', () => handleStudentClick(student.id));
         return item;
     }
 
     function renderStudents() {
-        const fillesList = document.getElementById('filles-list');
-        const garconsList = document.getElementById('garcons-list');
-        if (!fillesList || !garconsList) return;
-        fillesList.innerHTML = '';
-        garconsList.innerHTML = '';
-        let countF = 0, countG = 0;
+        const container = document.getElementById('groups-container');
+        container.innerHTML = '';
+        
+        const groupColors = ['#f0fdf4', '#f5f3ff', '#eff6ff', '#fff7ed'];
+        const borderColors = ['#22c55e', '#8b5cf6', '#3b82f6', '#f97316'];
+        const counts = {};
+
+        for(let i = 1; i <= nbGroups; i++) {
+            const section = document.createElement('div');
+            section.className = `section`;
+            section.style.backgroundColor = groupColors[i-1];
+            section.style.borderColor = borderColors[i-1];
+            section.style.boxShadow = `6px 6px 0px ${borderColors[i-1]}`;
+            
+            section.innerHTML = `<h2>Groupe ${i} (<span id="count-G${i}">0</span>)</h2><div id="list-G${i}" class="student-list"></div>`;
+            container.appendChild(section);
+            counts[`G${i}`] = 0;
+        }
+
         STUDENTS.forEach(student => {
-            const item = createStudentElement(student);
-            const studentId = parseInt(student.id);
-            if (runningTimers.has(studentId)) {
-                item.classList.add('running');
-                const chronoDisplay = item.querySelector('.chrono-display'); if (chronoDisplay) chronoDisplay.style.display = 'inline';
-            } else if (selectedStudents.has(studentId)) {
-                item.classList.add('selected');
+            const groupKey = student.sexe;
+            const groupNum = parseInt(groupKey.replace('G',''));
+            if(groupNum <= nbGroups) {
+                const list = document.getElementById(`list-${groupKey}`);
+                if (list) {
+                    const item = createStudentElement(student);
+                    if (runningTimers.has(student.id)) {
+                        item.classList.add('running');
+                        item.querySelector('.chrono-display').style.display = 'inline';
+                    } else if (selectedStudents.has(student.id)) {
+                        item.classList.add('selected');
+                    }
+                    list.appendChild(item);
+                    counts[groupKey]++;
+                }
             }
-            if (student.sexe === 'G1') { fillesList.appendChild(item); countF++; } else { garconsList.appendChild(item); countG++; }
         });
-        document.getElementById('count-filles').textContent = countF;
-        document.getElementById('count-garcons').textContent = countG;
+
+        for(let i = 1; i <= nbGroups; i++) {
+            const counter = document.getElementById(`count-G${i}`);
+            if (counter) counter.textContent = counts[`G${i}`];
+        }
         updateStartButtonState();
     }
 
     function handleStudentClick(studentId) {
-        const item = document.getElementById(`student-${studentId}`);
         const id = parseInt(studentId);
-        if (!item) return;
+        const item = document.getElementById(`student-${id}`);
         if (runningTimers.has(id)) {
             stopChrono(id, item);
         } else if (selectedStudents.has(id)) {
@@ -574,154 +613,149 @@
     }
 
     function updateStartButtonState() {
-        const startButton = document.getElementById('startButton');
-        if (startButton) startButton.disabled = selectedStudents.size === 0;
+        const btn = document.getElementById('startButton');
+        if (btn) btn.disabled = selectedStudents.size === 0;
     }
 
-    /* -------------------- CHRONOS MULTIPLES -------------------- */
+    /* -------------------- CHRONOS -------------------- */
     function startRunningTimersOnLoad() {
-        // recreate intervals for runningTimers entries
         for (const [id, timerData] of runningTimers.entries()) {
-            if (timerData.intervalId) clearInterval(timerData.intervalId);
-            const startTime = timerData.startTime;
             const updateFn = () => {
-                const elapsed = Date.now() - startTime;
+                const elapsed = Date.now() - timerData.startTime;
                 const itemEl = document.getElementById(`student-${id}`);
                 if (itemEl) {
-                    const chronoDisplay = itemEl.querySelector('.chrono-display');
-                    if (chronoDisplay) chronoDisplay.textContent = formatTime(elapsed);
-
-                    // apply zone color if possible
+                    itemEl.querySelector('.chrono-display').textContent = formatTime(elapsed);
                     const parcoursObj = findParcoursByName(timerData.parcours);
                     const zone = parcoursObj ? getZoneColor(parcoursObj, elapsed) : null;
                     itemEl.classList.remove('zone-vert','zone-jaune','zone-orange','zone-rouge');
                     if (zone) itemEl.classList.add('zone-' + zone);
-                    if (chronoDisplay) chronoDisplay.style.display = 'inline';
                     itemEl.classList.add('running');
+                    itemEl.querySelector('.chrono-display').style.display = 'inline';
                 }
             };
-            const intervalId = setInterval(updateFn, 200);
+            if (timerData.intervalId) clearInterval(timerData.intervalId);
+            timerData.intervalId = setInterval(updateFn, 200);
             updateFn();
-            runningTimers.set(id, {...timerData, intervalId: intervalId});
         }
-        persistRunningTimers();
     }
 
     function findParcoursByName(name) {
-        if (!name) return null;
         return PARCOURS.find(p => (typeof p === 'string' ? p === name : (p && p.name === name))) || null;
     }
 
     function getZoneColor(parcoursObj, ms) {
-        // returns 'vert'|'jaune'|'orange'|'rouge' or null
         if (!parcoursObj || !parcoursObj.zones) return null;
         const z = parcoursObj.zones;
-        if (z.vert && typeof z.vert.max === 'number' && ms < z.vert.max) return 'vert';
-        if (z.jaune && typeof z.jaune.min === 'number' && typeof z.jaune.max === 'number' && ms >= z.jaune.min && ms < z.jaune.max) return 'jaune';
-        if (z.orange && typeof z.orange.min === 'number' && typeof z.orange.max === 'number' && ms >= z.orange.min && ms < z.orange.max) return 'orange';
-        if (z.rouge && typeof z.rouge.min === 'number' && ms >= z.rouge.min) return 'rouge';
+        if (z.vert && ms < z.vert.max) return 'vert';
+        if (z.jaune && ms >= z.jaune.min && ms < z.jaune.max) return 'jaune';
+        if (z.orange && ms >= z.orange.min && ms < z.orange.max) return 'orange';
+        if (z.rouge && ms >= z.rouge.min) return 'rouge';
         return null;
     }
 
     function startCourse() {
-        if (selectedStudents.size === 0) return;
-        if (PARCOURS.length === 0) { alert('Aucun parcours programmé : ajoutez-en un avant de lancer la course.'); return; }
+        if (selectedStudents.size === 0 || PARCOURS.length === 0) return;
 
-        // Construire prompt avec numérotation
-        const options = PARCOURS.map((p,i) => `${i+1}: ${typeof p === 'string' ? p : p.name}`).join('\n');
-        let parcoursName = null;
-        let validChoice = false;
-        while (!validChoice) {
-            const input = prompt(`Sur quel parcours courent les ${selectedStudents.size} élèves ?\n\nEntrez le numéro :\n${options}`);
-            if (input === null) return; // cancel
+        const options = PARCOURS.map((p, i) => `${i + 1}: ${typeof p === 'string' ? p : p.name}`).join('\n');
+        const studentsToStart = Array.from(selectedStudents);
+        const startTime = Date.now();
+
+        for (const studentId of studentsToStart) {
+            const student = STUDENTS.find(s => s.id === studentId);
+            const input = prompt(`Quel parcours pour ${student.nom} ?\n\n${options}`, "1");
+            
+            if (input === null) continue;
+
             const idx = parseInt(input) - 1;
-            if (!isNaN(idx) && idx >=0 && idx < PARCOURS.length) { parcoursName = (typeof PARCOURS[idx] === 'string') ? PARCOURS[idx] : PARCOURS[idx].name; validChoice = true; }
-            else alert(`Choix invalide. Entrez un numéro entre 1 et ${PARCOURS.length}.`);
+            if (isNaN(idx) || idx < 0 || idx >= PARCOURS.length) {
+                alert(`Parcours invalide pour ${student.nom}, départ annulé.`);
+                continue;
+            }
+
+            const parcoursObj = PARCOURS[idx];
+            const parcoursName = (typeof parcoursObj === 'string') ? parcoursObj : parcoursObj.name;
+
+            runningTimers.set(studentId, { intervalId: null, startTime, parcours: parcoursName });
+            selectedStudents.delete(studentId);
         }
 
-        const startTime = Date.now();
-        const newRunning = new Map();
-        selectedStudents.forEach(studentId => {
-            const item = document.getElementById(`student-${studentId}`);
-            if (!item) return;
-            const chronoSpan = item.querySelector('.chrono-display'); if (!chronoSpan) return;
-            item.classList.remove('selected'); item.classList.add('running'); chronoSpan.style.display = 'inline';
-            const updateChrono = () => {
-                const elapsed = Date.now() - startTime;
-                chronoSpan.textContent = formatTime(elapsed);
-                const parcoursObj = findParcoursByName(parcoursName);
-                const zone = parcoursObj ? getZoneColor(parcoursObj, elapsed) : null;
-                item.classList.remove('zone-vert','zone-jaune','zone-orange','zone-rouge');
-                if (zone) item.classList.add('zone-' + zone);
-            };
-            const intervalId = setInterval(updateChrono, 200);
-            updateChrono();
-            newRunning.set(studentId, { intervalId: intervalId, startTime: startTime, parcours: parcoursName });
-        });
-
-        // fusionner
-        for (const [k,v] of newRunning.entries()) runningTimers.set(k, v);
-
         persistRunningTimers();
-
-        selectedStudents.clear(); updateStartButtonState();
+        startRunningTimersOnLoad();
+        renderStudents();
     }
 
     function stopChrono(studentId, item) {
         const timerData = runningTimers.get(studentId);
         if (!timerData) return;
-        if (timerData.intervalId) clearInterval(timerData.intervalId);
-        const finishTime = Date.now();
-        const totalTimeMs = finishTime - timerData.startTime;
+        clearInterval(timerData.intervalId);
+        const totalTimeMs = Date.now() - timerData.startTime;
         const student = STUDENTS.find(s=>s.id===studentId);
-        const parcoursObj = findParcoursByName(timerData.parcours);
-        const zone = parcoursObj ? getZoneColor(parcoursObj, totalTimeMs) : null;
-        results.push({
+        const zone = getZoneColor(findParcoursByName(timerData.parcours), totalTimeMs);
+        
+        results.unshift({
             id: Date.now(),
-            nom: student ? student.nom : `ID ${studentId} (supprimé)`,
+            studentId: studentId,
+            nom: student ? student.nom : 'Inconnu',
             sexe: student ? student.sexe : '?',
             parcours: timerData.parcours,
+            startTime: timerData.startTime,
             temps_ms: totalTimeMs,
             temps_format: formatTime(totalTimeMs),
-            zone: zone // may be null
+            zone: zone
         });
+        
         runningTimers.delete(studentId);
-        item.classList.remove('running'); item.classList.remove('selected');
-        item.classList.remove('zone-vert','zone-jaune','zone-orange','zone-rouge');
-        const chronoSpan = item.querySelector('.chrono-display'); if (chronoSpan) chronoSpan.style.display = 'none';
+        item.classList.remove('running', 'zone-vert', 'zone-jaune', 'zone-orange', 'zone-rouge');
+        item.querySelector('.chrono-display').style.display = 'none';
         saveResults();
         persistRunningTimers();
     }
 
-    /* -------------------- RENDU RÉSULTATS & TRI -------------------- */
-    function renderResults() {
-        const tbody = document.getElementById('results-tbody');
-        const noResultsMessage = document.getElementById('no-results-message');
-        if (!tbody || !noResultsMessage) return;
-        tbody.innerHTML = '';
-        if (results.length === 0) { noResultsMessage.style.display = 'block'; return; }
-        noResultsMessage.style.display = 'none';
+   function restartResult(resultId) {
+        const index = results.findIndex(r => r.id === resultId);
+        if (index === -1) return;
 
-        const sorted = [...results].sort((a,b)=>{
-            if (sortColumn === 'temps_ms') { return sortDirection==='asc' ? a.temps_ms - b.temps_ms : b.temps_ms - a.temps_ms; }
-            const va = (a[sortColumn]||'').toString().toLowerCase();
-            const vb = (b[sortColumn]||'').toString().toLowerCase();
-            if (va < vb) return sortDirection==='asc' ? -1 : 1; if (va > vb) return sortDirection==='asc' ? 1 : -1; return 0;
+        const res = results[index];
+        
+        // On réutilise le startTime d'origine pour que le chrono continue en arrière-plan
+        runningTimers.set(res.studentId, { 
+            intervalId: null, 
+            startTime: res.startTime, 
+            parcours: res.parcours 
         });
 
-        sorted.forEach(r => {
+        results.splice(index, 1);
+        
+        saveResults();
+        persistRunningTimers();
+        startRunningTimersOnLoad();
+        renderStudents();
+    }
+
+   function renderResults() {
+        const tbody = document.getElementById('results-tbody');
+        const msg = document.getElementById('no-results-message');
+        tbody.innerHTML = '';
+        
+        if (results.length === 0) { 
+            msg.style.display = 'block'; 
+            return; 
+        }
+        msg.style.display = 'none';
+
+        results.forEach(r => {
             const row = tbody.insertRow();
+            row.onclick = () => {
+                if(confirm(`Relancer le chrono pour ${r.nom} ?`)) {
+                    restartResult(r.id);
+                }
+            };
             row.insertCell().textContent = r.nom;
-            row.insertCell().textContent = r.sexe === 'G1' ? 'Groupe 1' : 'Groupe 2';
+            row.insertCell().textContent = r.sexe.replace('G','Groupe ');
             row.insertCell().textContent = r.parcours;
             row.insertCell().textContent = r.temps_format;
             row.insertCell().textContent = r.zone ? r.zone.toUpperCase() : '-';
-
-            row.classList.remove('result-zone-vert','result-zone-jaune','result-zone-orange','result-zone-rouge');
-            if (r.zone === 'vert') row.classList.add('result-zone-vert');
-            if (r.zone === 'jaune') row.classList.add('result-zone-jaune');
-            if (r.zone === 'orange') row.classList.add('result-zone-orange');
-            if (r.zone === 'rouge') row.classList.add('result-zone-rouge');
+            if (r.zone) row.classList.add('result-zone-' + r.zone);
         });
     }
 
@@ -730,20 +764,10 @@
         renderResults();
     }
 
-    /* -------------------- EXPORT CSV -------------------- */
-    function exportToCSV() {
-        if (results.length === 0) { alert('Il n\'y a aucun résultat à exporter.'); return; }
-        const headers = ['Nom','Groupe','Parcours','Temps (hh:mm:ss)','Temps(ms)','Zone'];
-        let csv = headers.join(';') + '\n';
-        results.forEach(r=>{
-            csv += `"${(r.nom||'').replace(/"/g,'""')}";${r.sexe === 'G1' ? 'Groupe 1' : 'Groupe 2'};"${(r.parcours||'').replace(/"/g,'""')}";${r.temps_format};${r.temps_ms};${r.zone || ''}\n`;
-        });
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `resultats_parcours_${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(link); link.click(); document.body.removeChild(link);
-    }
-
     /* -------------------- INITIALISATION -------------------- */
     function init() {
+        nbGroups = parseInt(localStorage.getItem('nbGroups') || 2);
+        document.getElementById('nbGroupsSelect').value = nbGroups;
         loadParcours();
         loadData();
         renderStudents();
@@ -751,18 +775,21 @@
         startRunningTimersOnLoad();
 
         document.getElementById('startButton')?.addEventListener('click', startCourse);
-        document.getElementById('exportResultsButton')?.addEventListener('click', exportToCSV);
+        document.getElementById('exportResultsButton')?.addEventListener('click', () => {
+            let csv = 'Nom;Groupe;Parcours;Temps;Zone\n';
+            results.forEach(r => csv += `${r.nom};${r.sexe};${r.parcours};${r.temps_format};${r.zone||''}\n`);
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'resultats.csv'; a.click();
+        });
         document.getElementById('clearResultsButton')?.addEventListener('click', ()=>{
-            if (confirm('Êtes-vous sûr de vouloir effacer TOUS les résultats enregistrés ?')) { localStorage.removeItem('courseResults'); results = []; renderResults(); }
+            if (confirm('Effacer tous les résultats ?')) { results = []; saveResults(); }
         });
         document.getElementById('clearStudentsButton')?.addEventListener('click', ()=>{
-            if (confirm('ATTENTION : Cette action effacera TOUS les élèves enregistrés. Les résultats passés resteront.')) {
-                STUDENTS = []; selectedStudents.clear(); runningTimers.forEach(t=>{ if (t.intervalId) clearInterval(t.intervalId); }); runningTimers.clear(); nextStudentId = 1; saveStudents(); persistRunningTimers();
-            }
+            if (confirm('Effacer tous les élèves ?')) { STUDENTS = []; saveStudents(); }
         });
-        document.querySelectorAll('#results-table th').forEach(header=>header.addEventListener('click', ()=>handleSort(header.dataset.sort)));
+        document.querySelectorAll('#results-table th').forEach(th => th.addEventListener('click', () => handleSort(th.dataset.sort)));
     }
-
     init();
 </script>
 </body>
